@@ -168,6 +168,42 @@ async function main() {
     check('检索窗首页与静态资源可访问', page.status === 200 && html.includes('藏品检索窗'), `htmlBytes=${html.length}`);
     const js = await fetch(`${base}/app.js`);
     check('前端 app.js 可访问', js.status === 200, `status=${js.status}`);
+
+    // ── 取景缺失核查 / 补拍派工 HTTP 端到端 ──
+    const sample = await (await fetch(`${base}/api/samples/inspection`)).json();
+    check('GET /api/samples/inspection 返回器物目录与四视角样片',
+      Array.isArray(sample.items) && sample.items.length > 0 && sample.evidence.length === sample.items.length * 4,
+      `items=${sample.items?.length} evidence=${sample.evidence?.length}`);
+
+    // 先把整套样本灌入 → 全部应收视角交齐、工单关闭
+    const seeded = await (await fetch(`${base}/api/inspection/seat`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ evidence: sample.evidence }),
+    })).json();
+    check('POST /api/inspection/seat 灌入整套样本后全部视角已交齐',
+      seeded.results?.every((r) => r.ok) && seeded.board.orders.every((o) => o.status === 'closed'),
+      `ok=${seeded.results?.filter((r) => r.ok).length}/${seeded.results?.length} openOrders=${seeded.board.orders.filter((o) => o.status === 'open').length}`);
+
+    // 撤回甲馆 C01 正面 → 只对正面建工单
+    const target = sample.items.find((it) => it.museum === '甲馆' && it.itemId === 'C01');
+    const frontEv = sample.evidence.find((e) => e.museum === target.museum && e.itemId === target.itemId && e.view === 'front');
+    const boardBefore = await (await fetch(`${base}/api/inspection/board`)).json();
+    const wd = await (await fetch(`${base}/api/inspection/withdraw`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ museum: target.museum, itemId: target.itemId, evidenceId: frontEv.evidenceId }),
+    })).json();
+    const itemAfter = wd.item;
+    const frontAfter = itemAfter.views.find((v) => v.view === 'front');
+    check('撤件后仅正面缺面概率过线、仅正面进工单',
+      frontAfter.status === 'withdrawn' && frontAfter.missingProb >= boardBefore.threshold
+        && itemAfter.order?.views?.every((v) => v.view === 'front'),
+      `front=${frontAfter.status} prob=${frontAfter.missingProb} order=${JSON.stringify(itemAfter.order?.views?.map((v) => v.view))}`);
+
+    // 撤件隔离：邻馆同号件（乙馆 C01）不受影响
+    const neighbor = sample.items.find((it) => it.itemId === 'C01' && it.museum === '乙馆');
+    const neighborResp = await (await fetch(`${base}/api/inspection/items/${encodeURIComponent(neighbor.museum)}/${encodeURIComponent(neighbor.itemId)}`)).json();
+    check('邻馆同号件的正面保持已交齐（撤件不串馆）',
+      neighborResp.item.views.find((v) => v.view === 'front').status === 'covered',
+      `neighbor=${neighbor.museum}/${neighbor.itemId} front=${neighborResp.item.views.find((v) => v.view === 'front').status}`);
   } finally {
     await server.manager.close().catch(() => {});
     await new Promise((resolve) => server.close(resolve));

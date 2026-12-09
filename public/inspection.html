@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>取景核查 · 补拍派工台</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%238a3b2e'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23f5ecd9' font-family='serif'%3E核%3C/text%3E%3C/svg%3E" />
+</head>
+<body class="inspection-body">
+  <div class="window" id="window">
+    <header class="titlebar">
+      <div class="brand">
+        <div class="seal" aria-hidden="true">核</div>
+        <div class="brand-text">
+          <h1>取景核查台</h1>
+          <p>按馆别 / 器物 / 拍摄时刻展开应收视角 · 缺片、实拍空白、已撤回三态单列 · 缺面概率过线即派补拍</p>
+        </div>
+      </div>
+      <div class="titlebar-nav">
+        <a class="nav-link" href="/">← 检索窗</a>
+        <div class="engine-meta" id="engineMeta">
+          <span class="dot dot-loading"></span>
+          <span id="engineMetaText">正在连接核查引擎…</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="toolbar inspection-toolbar">
+      <div class="tool-group" role="group" aria-label="筛选展开">
+        <label class="field"><span>馆别</span>
+          <select id="museumFilter" class="select"><option value="">全部馆别</option></select>
+        </label>
+        <label class="field"><span>器物</span>
+          <select id="itemFilter" class="select"><option value="">全部器物</option></select>
+        </label>
+        <label class="field"><span>拍摄时刻</span>
+          <select id="shotFilter" class="select"><option value="">全部时刻</option></select>
+        </label>
+      </div>
+      <div class="tool-group tool-right">
+        <button class="btn ghost" id="seedBtn" type="button">载入整套样片</button>
+        <button class="btn ghost danger-ghost" id="stressBtn" type="button">迟到/撤回压测</button>
+        <button class="btn primary" id="refreshBtn" type="button">刷新核查台</button>
+      </div>
+    </div>
+
+    <div class="inspection-threshold" id="thresholdBar">
+      <span class="thr-label">缺面概率派工阈值</span>
+      <div class="thr-track"><div class="thr-marker" id="thrMarker"></div></div>
+      <span class="thr-value" id="thrValue">0.50</span>
+      <span class="muted" id="thresholdHint">缺面概率 ≥ 阈值即开补拍工单；否则允许关闭</span>
+    </div>
+
+    <main class="inspection-layout">
+      <section class="inspection-main" aria-label="应收视角展开">
+        <div class="panel-head result-head">
+          <h2>应收视角 <span class="count-badge" id="itemCount">0</span></h2>
+          <div class="batch-status" id="boardStatus"><span class="muted">未载入</span></div>
+        </div>
+        <div class="inspection-list" id="inspectionList">
+          <div class="seat-empty" id="inspectionEmpty">
+            <div class="empty-glyph">核</div>
+            <p>尚未载入器物</p>
+            <span>点「载入整套样片」把每件器物的四个应收视角展开，逐视角看是否到齐</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="inspection-side" aria-label="补拍工单与复核">
+        <div class="panel-head"><h2>补拍工单 <span class="count-badge" id="orderCount">0</span></h2>
+          <p class="hint">工单只针对未到齐的应收视角；摄影师补完后交回样片，资料员在此复核。</p>
+        </div>
+        <div class="order-list" id="orderList"></div>
+        <div class="review-panel" id="reviewPanel" hidden></div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <span id="footerStatus" class="footer-status">就绪</span>
+      <span class="footer-spacer"></span>
+      <span id="footerMeta" class="footer-meta"></span>
+    </footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/inspection.js" defer></script>
+</body>
+</html>
