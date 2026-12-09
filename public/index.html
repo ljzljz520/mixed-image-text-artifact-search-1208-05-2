@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>藏品检索窗 · 图文同批查询</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%238a3b2e'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23f5ecd9' font-family='serif'%3E藏%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <div class="window" id="window">
+    <header class="titlebar">
+      <div class="brand">
+        <div class="seal" aria-hidden="true">藏</div>
+        <div class="brand-text">
+          <h1>藏品检索窗</h1>
+          <p>图片与文字同批查询 · 逐席查看状态及得分 · 席位结果互不继承</p>
+        </div>
+      </div>
+      <div class="engine-meta" id="engineMeta">
+        <span class="dot dot-loading"></span>
+        <span id="engineMetaText">正在连接检索引擎…</span>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="tool-group" role="group" aria-label="添加席位">
+        <button class="btn btn-add" id="addNoImage" type="button">
+          <span class="btn-mark mark-noimg"></span>无图请求
+        </button>
+        <button class="btn btn-add" id="addBlank" type="button">
+          <span class="btn-mark mark-blank"></span>空白照片
+        </button>
+        <button class="btn btn-add" id="addImage" type="button">
+          <span class="btn-mark mark-image"></span>内容图片
+        </button>
+        <button class="btn btn-add" id="addText" type="button">
+          <span class="btn-mark mark-text"></span>文字请求
+        </button>
+        <button class="btn btn-add" id="uploadBtn" type="button">
+          <span class="btn-mark mark-upload"></span>上传我的照片
+        </button>
+        <input type="file" id="fileInput" accept="image/*" multiple hidden />
+      </div>
+      <div class="tool-group" role="group" aria-label="样本与批次">
+        <select id="samplePicker" class="select" aria-label="选择标准样本"></select>
+        <button class="btn" id="addSampleBtn" type="button">添加所选样本</button>
+        <button class="btn ghost" id="loadDemoBtn" type="button">载入四类演示</button>
+        <button class="btn ghost" id="loadDeckBtn" type="button">载入标准 33 席</button>
+        <button class="btn ghost danger-ghost" id="clearBtn" type="button">清空席位</button>
+      </div>
+      <div class="tool-group tool-right">
+        <button class="btn ghost" id="selftestBtn" type="button">验收自检</button>
+        <button class="btn primary" id="runBtn" type="button">开始同批检索</button>
+      </div>
+    </div>
+
+    <main class="layout">
+      <section class="seat-panel" aria-label="席位编排">
+        <div class="panel-head">
+          <h2>席位编排 <span class="count-badge" id="seatCount">0</span></h2>
+          <p class="hint">无图席不出相似榜；空白照片按其独查参照评分；每席独立计算。</p>
+        </div>
+        <div class="seat-list" id="seatList"></div>
+        <div class="seat-empty" id="seatEmpty" hidden>
+          <div class="empty-glyph">席</div>
+          <p>尚未编排席位</p>
+          <span>可把无图请求、实际拍得的空白图、有内容的图和文字请求排在一起</span>
+        </div>
+      </section>
+
+      <section class="result-panel" aria-label="逐席结果">
+        <div class="panel-head result-head">
+          <h2>逐席结果</h2>
+          <div class="batch-status" id="batchStatus"><span class="muted">未开始</span></div>
+        </div>
+        <div class="seat-strip" id="seatStrip"></div>
+        <div class="detail" id="detail">
+          <div class="detail-placeholder">
+            <div class="empty-glyph large">榜</div>
+            <p>选择任意席位查看状态、得分与相似榜</p>
+            <span>点击左侧席卡或上方席签；检索进行中会逐席刷新</span>
+          </div>
+        </div>
+        <div class="report-panel" id="reportPanel" hidden></div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <span id="footerStatus" class="footer-status">就绪</span>
+      <span class="footer-spacer"></span>
+      <span id="footerMeta" class="footer-meta"></span>
+    </footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

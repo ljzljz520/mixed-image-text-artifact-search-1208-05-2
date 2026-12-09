@@ -1,0 +1,15 @@
+{
+  "name": "collection-retrieval-window",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "藏品检索窗：图片与文字同批查询，逐席查看状态与得分；确定性批量打分、双核 8 万小图特征管线",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node scripts/verify.mjs",
+    "selftest": "node scripts/selftest-cli.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
